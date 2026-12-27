@@ -120,7 +120,7 @@ local function startLoop()
     while running do
 
         -- Step 1
-        if not step(1025, 268, 1, "Step 1: Researcher") then break end
+        if not step(1025, 268, 1, "Step 1: MenuRebirth") then break end
 
         -- Step 2
         if not step(723, 434, 3, "Step 2: rebirth") then break end
