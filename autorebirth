@@ -100,7 +100,7 @@ local function startLoop()
         if not step(2, "rebirth", 723, 434, 3) then break end
 
         -- Step 3: confirm
-        if not step(3, "confirm", 440, 376, 1) then break end
+        if not step(3, "confirm", 440, 376, 3) then break end
 
         -- Step 4: menubar
         if not step(4, "menubar", 374, 26, 1) then break end
