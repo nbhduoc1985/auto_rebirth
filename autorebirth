@@ -2,8 +2,12 @@
 local UIS = game:GetService("UserInputService")
 local VIM = game:GetService("VirtualInputManager")
 
+-- CONFIG
+local REMOTE_COUNT = 200 -- So lan click Step 8
+
 local running = false
 local cycles = 0
+local closed = false
 
 -- GUI
 local gui = Instance.new("ScreenGui")
@@ -19,20 +23,33 @@ frame.Active = true
 frame.Draggable = true
 frame.Parent = gui
 
+-- TITLE
 local title = Instance.new("TextLabel")
-title.Size = UDim2.new(1, 0, 0, 35)
+title.Size = UDim2.new(1, -35, 0, 35)
 title.BackgroundTransparency = 1
 title.Text = "AUTO CLICKER"
 title.TextColor3 = Color3.new(1, 1, 1)
 title.TextSize = 18
 title.Parent = frame
 
+-- CLOSE BUTTON
+local closeButton = Instance.new("TextButton")
+closeButton.Size = UDim2.fromOffset(30, 30)
+closeButton.Position = UDim2.new(1, -33, 0, 3)
+closeButton.Text = "X"
+closeButton.TextSize = 16
+closeButton.TextColor3 = Color3.new(1, 1, 1)
+closeButton.BackgroundColor3 = Color3.fromRGB(180, 45, 45)
+closeButton.Parent = frame
+
+-- START / STOP BUTTON
 local button = Instance.new("TextButton")
 button.Size = UDim2.fromOffset(230, 35)
 button.Position = UDim2.fromOffset(20, 40)
 button.Text = "START"
 button.Parent = frame
 
+-- STATUS
 local status = Instance.new("TextLabel")
 status.Size = UDim2.new(1, 0, 0, 55)
 status.Position = UDim2.fromOffset(0, 85)
@@ -43,16 +60,16 @@ status.TextWrapped = true
 status.Text = "Ready | Cycle: 0"
 status.Parent = frame
 
--- Click function
+-- CLICK FUNCTION
 local function click(x, y)
     VIM:SendMouseButtonEvent(x, y, 0, true, game, 0)
     task.wait(0.05)
     VIM:SendMouseButtonEvent(x, y, 0, false, game, 0)
 end
 
--- Step function
+-- STEP FUNCTION
 local function step(x, y, delay, name)
-    if not running then return false end
+    if not running or closed then return false end
 
     status.Text = name .. " | Cycle: " .. cycles
 
@@ -67,28 +84,30 @@ local function step(x, y, delay, name)
         return false
     end
 
-    -- Delay with STOP support
     local remaining = delay
 
-    while remaining > 0 and running do
+    while remaining > 0 and running and not closed do
         status.Text = name
             .. "\nWait: " .. remaining .. "s | Cycle: " .. cycles
 
-        local waitTime = math.min(1, remaining)
-        task.wait(waitTime)
-        remaining = remaining - waitTime
+        task.wait(1)
+        remaining = remaining - 1
     end
 
-    return running
+    return running and not closed
 end
 
--- Step 8: Repeat 360 clicks
+-- STEP 8: REPEAT REMOTE
 local function repeatRemote()
-    for i = 1, 200 do
-        if not running then return false end
+    for i = 1, REMOTE_COUNT do
+
+        if not running or closed then
+            return false
+        end
 
         status.Text = "Step 8: Remote"
-            .. "\nClick: " .. i .. "/200 | Cycle: " .. cycles
+            .. "\nClick: " .. i .. "/" .. REMOTE_COUNT
+            .. " | Cycle: " .. cycles
 
         local success, err = pcall(function()
             click(649, 498)
@@ -102,22 +121,23 @@ local function repeatRemote()
         end
 
         -- Wait 1 second between clicks
-        if i < 360 then
+        if i < REMOTE_COUNT then
             local remaining = 1
 
-            while remaining > 0 and running do
-                task.wait(math.min(0.1, remaining))
+            while remaining > 0 and running and not closed do
+                task.wait(0.1)
                 remaining = remaining - 0.1
             end
         end
     end
 
-    return running
+    return running and not closed
 end
 
--- Main loop
+-- MAIN LOOP
 local function startLoop()
-    while running do
+
+    while running and not closed do
 
         -- Step 1
         if not step(1025, 268, 1, "Step 1: MenuRebirth") then break end
@@ -142,7 +162,7 @@ local function startLoop()
 
         -- Step 8
         status.Text = "Step 8: Remote"
-            .. "\nStarting 360 clicks..."
+            .. "\nStarting " .. REMOTE_COUNT .. " clicks..."
 
         if not repeatRemote() then break end
 
@@ -152,15 +172,19 @@ local function startLoop()
         status.Text = "Completed | Cycle: " .. cycles
     end
 
-    if not running then
-        status.Text = "STOPPED | Cycle: " .. cycles
-    end
+    if not closed then
+        if not running then
+            status.Text = "STOPPED | Cycle: " .. cycles
+        end
 
-    button.Text = "START"
+        button.Text = "START"
+    end
 end
 
 -- START / STOP
 button.MouseButton1Click:Connect(function()
+
+    if closed then return end
 
     if running then
         running = false
@@ -173,6 +197,13 @@ button.MouseButton1Click:Connect(function()
         task.spawn(startLoop)
     end
 
+end)
+
+-- CLOSE
+closeButton.MouseButton1Click:Connect(function()
+    running = false
+    closed = true
+    gui:Destroy()
 end)
 
 print("Auto Clicker Ready")
