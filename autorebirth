@@ -84,11 +84,11 @@ end
 
 -- Step 8: Repeat 360 clicks
 local function repeatRemote()
-    for i = 1, 360 do
+    for i = 1, 200 do
         if not running then return false end
 
         status.Text = "Step 8: Remote"
-            .. "\nClick: " .. i .. "/360 | Cycle: " .. cycles
+            .. "\nClick: " .. i .. "/200 | Cycle: " .. cycles
 
         local success, err = pcall(function()
             click(649, 498)
