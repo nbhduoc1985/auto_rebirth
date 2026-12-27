@@ -135,7 +135,7 @@ local function startLoop()
         if not step(520, 215, 1, "Step 5: Click") then break end
 
         -- Step 6
-        if not step(714, 75, 1, "Step 6: Dong_menubar") then break end
+        if not step(718, 72, 1, "Step 6: Dong_menubar") then break end
 
         -- Step 7
         if not step(533, 538, 1, "Step 7: MuiTen") then break end
