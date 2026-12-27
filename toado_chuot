@@ -1,0 +1,73 @@
+
+local UIS = game:GetService("UserInputService")
+
+local running = false
+
+-- GUI
+local gui = Instance.new("ScreenGui")
+gui.Name = "MousePosition"
+gui.ResetOnSpawn = false
+gui.Parent = game:GetService("CoreGui")
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.fromOffset(250, 155)
+frame.Position = UDim2.fromOffset(30, 100)
+frame.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+frame.Active = true
+frame.Draggable = true
+frame.Parent = gui
+
+-- Title
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 35)
+title.BackgroundTransparency = 1
+title.Text = "MOUSE POSITION"
+title.TextColor3 = Color3.new(1, 1, 1)
+title.TextSize = 18
+title.Parent = frame
+
+-- Start / Stop button
+local button = Instance.new("TextButton")
+button.Size = UDim2.fromOffset(210, 35)
+button.Position = UDim2.fromOffset(20, 40)
+button.Text = "START"
+button.TextSize = 16
+button.Parent = frame
+
+-- Coordinate display
+local status = Instance.new("TextLabel")
+status.Size = UDim2.new(1, 0, 0, 35)
+status.Position = UDim2.fromOffset(0, 85)
+status.BackgroundTransparency = 1
+status.TextColor3 = Color3.new(1, 1, 1)
+status.TextSize = 16
+status.Text = "X: 0 | Y: 0"
+status.Parent = frame
+
+-- Update mouse position
+local function startLoop()
+    while running do
+        local pos = UIS:GetMouseLocation()
+
+        status.Text = "X: " .. pos.X .. " | Y: " .. pos.Y
+
+        task.wait(0.05)
+    end
+end
+
+-- Button control
+button.MouseButton1Click:Connect(function()
+
+    if running then
+        running = false
+        button.Text = "START"
+    else
+        running = true
+        button.Text = "STOP"
+
+        task.spawn(startLoop)
+    end
+
+end)
+
+print("Mouse Position Ready")
