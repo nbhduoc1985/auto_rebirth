@@ -1,0 +1,141 @@
+
+local UIS = game:GetService("UserInputService")
+local VIM = game:GetService("VirtualInputManager")
+
+local running = false
+local cycles = 0
+
+-- GUI
+local gui = Instance.new("ScreenGui")
+gui.Name = "AutoClicker"
+gui.ResetOnSpawn = false
+gui.Parent = game:GetService("CoreGui")
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.fromOffset(270, 155)
+frame.Position = UDim2.fromOffset(30, 100)
+frame.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+frame.Active = true
+frame.Draggable = true
+frame.Parent = gui
+
+-- Title
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 35)
+title.BackgroundTransparency = 1
+title.Text = "AUTO CLICKER"
+title.TextColor3 = Color3.new(1, 1, 1)
+title.TextSize = 18
+title.Parent = frame
+
+-- Button
+local button = Instance.new("TextButton")
+button.Size = UDim2.fromOffset(230, 35)
+button.Position = UDim2.fromOffset(20, 40)
+button.Text = "START"
+button.TextSize = 16
+button.Parent = frame
+
+-- Status
+local status = Instance.new("TextLabel")
+status.Size = UDim2.new(1, -10, 0, 55)
+status.Position = UDim2.fromOffset(5, 85)
+status.BackgroundTransparency = 1
+status.TextColor3 = Color3.new(1, 1, 1)
+status.TextSize = 14
+status.TextWrapped = true
+status.Text = "Ready | Cycle: 0"
+status.Parent = frame
+
+-- Click function
+local function click(x, y)
+    VIM:SendMouseButtonEvent(x, y, 0, true, game, 0)
+    task.wait(0.05)
+    VIM:SendMouseButtonEvent(x, y, 0, false, game, 0)
+end
+
+-- Step function
+local function step(number, name, x, y, delay)
+    if not running then return false end
+
+    local remaining = delay
+
+    -- Display step
+    status.Text = "Step " .. number .. ": " .. name
+        .. "\nCycle: " .. cycles
+
+    -- Click
+    local success, err = pcall(function()
+        click(x, y)
+    end)
+
+    if not success then
+        running = false
+        status.Text = "CLICK ERROR"
+        warn(err)
+        return false
+    end
+
+    -- Delay with STOP support
+    while remaining > 0 and running do
+        status.Text = "Step " .. number .. ": " .. name
+            .. "\nWait: " .. remaining .. "s | Cycle: " .. cycles
+
+        local waitTime = math.min(1, remaining)
+        task.wait(waitTime)
+        remaining = remaining - waitTime
+    end
+
+    return running
+end
+
+-- Main loop
+local function startLoop()
+    while running do
+
+        -- Step 1: Researcher
+        if not step(1, "Researcher", 1025, 268, 1) then break end
+
+        -- Step 2: rebirth
+        if not step(2, "rebirth", 723, 434, 3) then break end
+
+        -- Step 3: confirm
+        if not step(3, "confirm", 440, 376, 1) then break end
+
+        -- Step 4: menubar
+        if not step(4, "menubar", 374, 26, 1) then break end
+
+        -- Step 5: Click
+        if not step(5, "Click", 505, 248, 360) then break end
+
+        -- Completed one cycle
+        cycles = cycles + 1
+
+        status.Text = "Completed | Cycle: " .. cycles
+
+    end
+
+    if not running then
+        status.Text = "STOPPED | Cycle: " .. cycles
+    end
+
+    button.Text = "START"
+end
+
+-- START / STOP
+button.MouseButton1Click:Connect(function()
+
+    if running then
+        running = false
+        button.Text = "START"
+        status.Text = "Stopping..."
+
+    else
+        running = true
+        button.Text = "STOP"
+        task.spawn(startLoop)
+    end
+
+end)
+
+print("Auto Clicker Ready")
