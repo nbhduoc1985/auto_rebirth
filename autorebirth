@@ -3,11 +3,13 @@ local UIS = game:GetService("UserInputService")
 local VIM = game:GetService("VirtualInputManager")
 
 -- CONFIG
-local REMOTE_COUNT = 200 -- So lan click Step 8
+local REMOTE_COUNT = 200
+local REMOTE_DELAY = 1
 
 local running = false
 local cycles = 0
 local closed = false
+local countOnly = false -- true = không click, chỉ đếm
 
 -- GUI
 local gui = Instance.new("ScreenGui")
@@ -16,7 +18,7 @@ gui.ResetOnSpawn = false
 gui.Parent = game:GetService("CoreGui")
 
 local frame = Instance.new("Frame")
-frame.Size = UDim2.fromOffset(270, 155)
+frame.Size = UDim2.fromOffset(270, 195)
 frame.Position = UDim2.fromOffset(30, 100)
 frame.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
 frame.Active = true
@@ -49,10 +51,19 @@ button.Position = UDim2.fromOffset(20, 40)
 button.Text = "START"
 button.Parent = frame
 
+-- COUNT ONLY BUTTON
+local countButton = Instance.new("TextButton")
+countButton.Size = UDim2.fromOffset(230, 30)
+countButton.Position = UDim2.fromOffset(20, 80)
+countButton.Text = "COUNT ONLY: OFF"
+countButton.TextColor3 = Color3.new(1, 1, 1)
+countButton.BackgroundColor3 = Color3.fromRGB(65, 100, 65)
+countButton.Parent = frame
+
 -- STATUS
 local status = Instance.new("TextLabel")
-status.Size = UDim2.new(1, 0, 0, 55)
-status.Position = UDim2.fromOffset(0, 85)
+status.Size = UDim2.new(1, 0, 0, 65)
+status.Position = UDim2.fromOffset(0, 120)
 status.BackgroundTransparency = 1
 status.TextColor3 = Color3.new(1, 1, 1)
 status.TextSize = 14
@@ -107,25 +118,29 @@ local function repeatRemote()
         end
 
         status.Text = "Step 8: Remote"
-            .. "\nClick: " .. i .. "/" .. REMOTE_COUNT
+            .. "\nCount: " .. i .. "/" .. REMOTE_COUNT
+            .. "\nMode: " .. (countOnly and "COUNT ONLY" or "CLICK")
             .. " | Cycle: " .. cycles
 
-        local success, err = pcall(function()
-            click(649, 498)
-        end)
+        -- Chỉ click khi COUNT ONLY đang OFF
+        if not countOnly then
+            local success, err = pcall(function()
+                click(649, 498)
+            end)
 
-        if not success then
-            running = false
-            status.Text = "CLICK ERROR"
-            warn(err)
-            return false
+            if not success then
+                running = false
+                status.Text = "CLICK ERROR"
+                warn(err)
+                return false
+            end
         end
 
-        -- Wait 1 second between clicks
+        -- WAIT
         if i < REMOTE_COUNT then
             local elapsed = 0
 
-            while elapsed < 1 do
+            while elapsed < REMOTE_DELAY do
                 if not running or closed then
                     return false
                 end
@@ -158,25 +173,22 @@ local function startLoop()
 
         -- STEP 4A: MenuManage
         if not step(448, 116, 1, "Step 4A: menuManage") then break end
-
         if not step(454, 155, 1, "Step 4A: menuManage 2") then break end
 
         -- STEP 5: Click
         if not step(528, 217, 1, "Step 5: Click 1") then break end
-
         if not step(514, 249, 1, "Step 5: Click 2") then break end
 
         -- STEP 6: Dong_menubar
         if not step(722, 72, 1, "Step 6: Dong_menubar1") then break end
-
         if not step(717, 96, 1, "Step 6: Dong_menubar2") then break end
 
         -- STEP 7: MuiTen
         if not step(533, 538, 1, "Step 7: MuiTen") then break end
 
-        -- STEP 8: Remote x360
+        -- STEP 8: Remote
         status.Text = "Step 8: Remote"
-            .. "\nStarting " .. REMOTE_COUNT .. " clicks..."
+            .. "\nStarting " .. REMOTE_COUNT .. " counts..."
 
         if not repeatRemote() then break end
 
@@ -212,6 +224,22 @@ button.MouseButton1Click:Connect(function()
         running = true
         button.Text = "STOP"
         task.spawn(startLoop)
+    end
+end)
+
+-- COUNT ONLY TOGGLE
+countButton.MouseButton1Click:Connect(function()
+
+    if closed then return end
+
+    countOnly = not countOnly
+
+    if countOnly then
+        countButton.Text = "COUNT ONLY: ON"
+        countButton.BackgroundColor3 = Color3.fromRGB(180, 120, 35)
+    else
+        countButton.Text = "COUNT ONLY: OFF"
+        countButton.BackgroundColor3 = Color3.fromRGB(65, 100, 65)
     end
 end)
 
