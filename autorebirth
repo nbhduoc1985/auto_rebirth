@@ -145,7 +145,7 @@ local function startLoop()
     while running and not closed do
 
         -- STEP 1: Researcher
-        if not step(1025, 268, 1, "Step 1: Researcher") then break end
+        if not step(1021, 232, 1, "Step 1: Researcher") then break end
 
         -- STEP 2: Rebirth
         if not step(723, 434, 3, "Step 2: rebirth") then break end
