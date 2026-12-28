@@ -154,7 +154,7 @@ local function startLoop()
         if not step(440, 376, 4, "Step 3: confirm") then break end
 
         -- STEP 4: Menubar
-        if not step(374, 26, 1, "Step 4: menubar") then break end
+        if not step(598, 12, 1, "Step 4: menubar") then break end
 
         -- STEP 4A: MenuManage
         if not step(448, 116, 1, "Step 4A: menuManage") then break end
