@@ -162,12 +162,14 @@ local function startLoop()
         if not step(454, 155, 1, "Step 4A: menuManage 2") then break end
 
         -- STEP 5: Click
-        if not step(505, 248, 1, "Step 5: Click 1") then break end
+        if not step(528, 217, 1, "Step 5: Click 1") then break end
 
         if not step(514, 249, 1, "Step 5: Click 2") then break end
 
         -- STEP 6: Dong_menubar
-        if not step(706, 104, 1, "Step 6: Dong_menubar") then break end
+        if not step(722, 72, 1, "Step 6: Dong_menubar1") then break end
+
+        if not step(717, 96, 1, "Step 6: Dong_menubar2") then break end
 
         -- STEP 7: MuiTen
         if not step(533, 538, 1, "Step 7: MuiTen") then break end
