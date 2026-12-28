@@ -1,1 +1,255 @@
 
+local UIS = game:GetService("UserInputService")
+local VIM = game:GetService("VirtualInputManager")
+
+-- CONFIG
+local REMOTE_COUNT = 200
+local REMOTE_DELAY = 1
+
+local running = false
+local cycles = 0
+local closed = false
+local countOnly = false -- true = không click, chỉ đếm
+
+-- GUI
+local gui = Instance.new("ScreenGui")
+gui.Name = "AutoClicker"
+gui.ResetOnSpawn = false
+gui.Parent = game:GetService("CoreGui")
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.fromOffset(270, 195)
+frame.Position = UDim2.fromOffset(30, 100)
+frame.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+frame.Active = true
+frame.Draggable = true
+frame.Parent = gui
+
+-- TITLE
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, -35, 0, 35)
+title.BackgroundTransparency = 1
+title.Text = "REBIRTH V7"
+title.TextColor3 = Color3.new(1, 1, 1)
+title.TextSize = 18
+title.Parent = frame
+
+-- CLOSE BUTTON
+local closeButton = Instance.new("TextButton")
+closeButton.Size = UDim2.fromOffset(30, 30)
+closeButton.Position = UDim2.new(1, -33, 0, 3)
+closeButton.Text = "X"
+closeButton.TextSize = 16
+closeButton.TextColor3 = Color3.new(1, 1, 1)
+closeButton.BackgroundColor3 = Color3.fromRGB(180, 45, 45)
+closeButton.Parent = frame
+
+-- START / STOP
+local button = Instance.new("TextButton")
+button.Size = UDim2.fromOffset(230, 35)
+button.Position = UDim2.fromOffset(20, 40)
+button.Text = "START"
+button.Parent = frame
+
+-- COUNT ONLY BUTTON
+local countButton = Instance.new("TextButton")
+countButton.Size = UDim2.fromOffset(230, 30)
+countButton.Position = UDim2.fromOffset(20, 80)
+countButton.Text = "COUNT ONLY: OFF"
+countButton.TextColor3 = Color3.new(1, 1, 1)
+countButton.BackgroundColor3 = Color3.fromRGB(65, 100, 65)
+countButton.Parent = frame
+
+-- STATUS
+local status = Instance.new("TextLabel")
+status.Size = UDim2.new(1, 0, 0, 65)
+status.Position = UDim2.fromOffset(0, 120)
+status.BackgroundTransparency = 1
+status.TextColor3 = Color3.new(1, 1, 1)
+status.TextSize = 14
+status.TextWrapped = true
+status.Text = "Ready | Cycle: 0"
+status.Parent = frame
+
+-- CLICK FUNCTION
+local function click(x, y)
+    VIM:SendMouseButtonEvent(x, y, 0, true, game, 0)
+    task.wait(0.05)
+    VIM:SendMouseButtonEvent(x, y, 0, false, game, 0)
+end
+
+-- STEP FUNCTION
+local function step(x, y, delay, name)
+    if not running or closed then return false end
+
+    status.Text = name .. "\nCycle: " .. cycles
+
+    local success, err = pcall(function()
+        click(x, y)
+    end)
+
+    if not success then
+        running = false
+        status.Text = "CLICK ERROR"
+        warn(err)
+        return false
+    end
+
+    for remaining = delay, 1, -1 do
+        if not running or closed then
+            return false
+        end
+
+        status.Text = name
+            .. "\nWait: " .. remaining .. "s"
+            .. " | Cycle: " .. cycles
+
+        task.wait(1)
+    end
+
+    return running and not closed
+end
+
+-- STEP 8: REPEAT REMOTE
+local function repeatRemote()
+    for i = 1, REMOTE_COUNT do
+        if not running or closed then
+            return false
+        end
+
+        status.Text = "Step 8: Remote"
+            .. "\nCount: " .. i .. "/" .. REMOTE_COUNT
+            .. "\nMode: " .. (countOnly and "COUNT ONLY" or "CLICK")
+            .. " | Cycle: " .. cycles
+
+        -- Chỉ click khi COUNT ONLY đang OFF
+        if not countOnly then
+            local success, err = pcall(function()
+                click(649, 498)
+            end)
+
+            if not success then
+                running = false
+                status.Text = "CLICK ERROR"
+                warn(err)
+                return false
+            end
+        end
+
+        -- WAIT
+        if i < REMOTE_COUNT then
+            local elapsed = 0
+
+            while elapsed < REMOTE_DELAY do
+                if not running or closed then
+                    return false
+                end
+
+                task.wait(0.1)
+                elapsed = elapsed + 0.1
+            end
+        end
+    end
+
+    return running and not closed
+end
+
+-- MAIN LOOP
+local function startLoop()
+
+    while running and not closed do
+
+        -- STEP 1: Researcher
+        if not step(1021, 232, 1, "Step 1: Researcher") then break end
+
+        -- STEP 2: Rebirth
+        if not step(723, 434, 3, "Step 2: rebirth") then break end
+
+        -- STEP 3: Confirm
+        if not step(440, 376, 6, "Step 3: confirm") then break end
+
+        -- STEP 4: Menubar
+        if not step(598, 12, 1, "Step 4: menubar") then break end
+
+        -- STEP 4A: MenuManage
+        if not step(448, 116, 1, "Step 4A: menuManage") then break end
+        if not step(454, 155, 1, "Step 4A: menuManage 2") then break end
+
+        -- STEP 5: Click
+        if not step(528, 217, 0.5, "Step 5: Click 1") then break end
+        if not step(528, 217, 0.5, "Step 5: Click 1") then break end
+        if not step(514, 249, 0,5, "Step 5: Click 2") then break end
+        if not step(514, 249, 0,5, "Step 5: Click 2") then break end
+
+        -- STEP 6: Dong_menubar
+        if not step(722, 72, 1, "Step 6: Dong_menubar1") then break end
+        if not step(717, 96, 1, "Step 6: Dong_menubar2") then break end
+
+        -- STEP 7: MuiTen
+        if not step(533, 538, 1, "Step 7: MuiTen") then break end
+
+        -- STEP 8: Remote
+        status.Text = "Step 8: Remote"
+            .. "\nStarting " .. REMOTE_COUNT .. " counts..."
+
+        if not repeatRemote() then break end
+
+        -- COMPLETED CYCLE
+        cycles = cycles + 1
+
+        status.Text = "Completed!"
+            .. "\nCycle: " .. cycles
+
+        task.wait(0.5)
+    end
+
+    if not closed then
+        button.Text = "START"
+
+        if not running then
+            status.Text = "STOPPED | Cycle: " .. cycles
+        end
+    end
+end
+
+-- START / STOP
+button.MouseButton1Click:Connect(function()
+
+    if closed then return end
+
+    if running then
+        running = false
+        button.Text = "START"
+        status.Text = "Stopping..."
+
+    else
+        running = true
+        button.Text = "STOP"
+        task.spawn(startLoop)
+    end
+end)
+
+-- COUNT ONLY TOGGLE
+countButton.MouseButton1Click:Connect(function()
+
+    if closed then return end
+
+    countOnly = not countOnly
+
+    if countOnly then
+        countButton.Text = "COUNT ONLY: ON"
+        countButton.BackgroundColor3 = Color3.fromRGB(180, 120, 35)
+    else
+        countButton.Text = "COUNT ONLY: OFF"
+        countButton.BackgroundColor3 = Color3.fromRGB(65, 100, 65)
+    end
+end)
+
+-- CLOSE
+closeButton.MouseButton1Click:Connect(function()
+    running = false
+    closed = true
+    gui:Destroy()
+end)
+
+print("Auto Clicker Ready")
