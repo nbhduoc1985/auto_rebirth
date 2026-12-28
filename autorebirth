@@ -29,7 +29,7 @@ frame.Parent = gui
 local title = Instance.new("TextLabel")
 title.Size = UDim2.new(1, -35, 0, 35)
 title.BackgroundTransparency = 1
-title.Text = "REBIRTH V6"
+title.Text = "REBIRTH V7"
 title.TextColor3 = Color3.new(1, 1, 1)
 title.TextSize = 18
 title.Parent = frame
@@ -176,8 +176,10 @@ local function startLoop()
         if not step(454, 155, 1, "Step 4A: menuManage 2") then break end
 
         -- STEP 5: Click
-        if not step(528, 217, 1, "Step 5: Click 1") then break end
-        if not step(514, 249, 1, "Step 5: Click 2") then break end
+        if not step(528, 217, 0.5, "Step 5: Click 1") then break end
+        if not step(528, 217, 0.5, "Step 5: Click 1") then break end
+        if not step(514, 249, 0,5, "Step 5: Click 2") then break end
+        if not step(514, 249, 0,5, "Step 5: Click 2") then break end
 
         -- STEP 6: Dong_menubar
         if not step(722, 72, 1, "Step 6: Dong_menubar1") then break end
