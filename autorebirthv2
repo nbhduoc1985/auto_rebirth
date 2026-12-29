@@ -29,7 +29,7 @@ frame.Parent = gui
 local title = Instance.new("TextLabel")
 title.Size = UDim2.new(1, -35, 0, 35)
 title.BackgroundTransparency = 1
-title.Text = "REBIRTH V7"
+title.Text = "REBIRTH V2"
 title.TextColor3 = Color3.new(1, 1, 1)
 title.TextSize = 18
 title.Parent = frame
@@ -128,7 +128,7 @@ local function repeatRemote()
         local elapsed = os.clock() - startTime
         local remaining = math.max(0, STEP8_TOTAL_TIME - elapsed)
 
-        status.Text = "Step 8: Remote"
+        status.Text = "Step 8: Remote - F5"
             .. "\nClicks: " .. clickCount
             .. "\nTime: " .. string.format("%.1f", elapsed)
             .. "/" .. STEP8_TOTAL_TIME .. "s"
@@ -262,11 +262,11 @@ countButton.MouseButton1Click:Connect(toggleCountOnly)
 UIS.InputBegan:Connect(function(input, gameProcessed)
 
     if closed then return end
-    if gameProcessed then return end
 
     if input.KeyCode == Enum.KeyCode.F5 then
         toggleCountOnly()
     end
+
 end)
 
 
