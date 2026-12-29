@@ -3,8 +3,8 @@ local UIS = game:GetService("UserInputService")
 local VIM = game:GetService("VirtualInputManager")
 
 -- CONFIG
-local STEP8_TOTAL_TIME = 200 -- Tổng thời gian chạy Step 8 (giây)
-local CLICK_INTERVAL = 0.05   -- Khoảng cách giữa 2 lần click (giây)
+local STEP8_TOTAL_TIME = 200
+local CLICK_INTERVAL = 0.05
 
 local running = false
 local cycles = 0
@@ -18,7 +18,7 @@ gui.ResetOnSpawn = false
 gui.Parent = game:GetService("CoreGui")
 
 local frame = Instance.new("Frame")
-frame.Size = UDim2.fromOffset(270, 195)
+frame.Size = UDim2.fromOffset(270, 235)
 frame.Position = UDim2.fromOffset(30, 100)
 frame.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
 frame.Active = true
@@ -29,7 +29,7 @@ frame.Parent = gui
 local title = Instance.new("TextLabel")
 title.Size = UDim2.new(1, -35, 0, 35)
 title.BackgroundTransparency = 1
-title.Text = "REBIRTH V2"
+title.Text = "REBIRTH V3"
 title.TextColor3 = Color3.new(1, 1, 1)
 title.TextSize = 18
 title.Parent = frame
@@ -60,10 +60,47 @@ countButton.TextColor3 = Color3.new(1, 1, 1)
 countButton.BackgroundColor3 = Color3.fromRGB(65, 100, 65)
 countButton.Parent = frame
 
+-- STEP 8 TIME LABEL
+local timeLabel = Instance.new("TextLabel")
+timeLabel.Size = UDim2.fromOffset(105, 30)
+timeLabel.Position = UDim2.fromOffset(20, 118)
+timeLabel.BackgroundTransparency = 1
+timeLabel.Text = "STEP 8 TIME:"
+timeLabel.TextColor3 = Color3.new(1, 1, 1)
+timeLabel.TextSize = 14
+timeLabel.Parent = frame
+
+-- STEP 8 TIME INPUT
+local timeInput = Instance.new("TextBox")
+timeInput.Size = UDim2.fromOffset(125, 28)
+timeInput.Position = UDim2.fromOffset(125, 119)
+timeInput.BackgroundColor3 = Color3.fromRGB(65, 65, 65)
+timeInput.TextColor3 = Color3.new(1, 1, 1)
+timeInput.TextSize = 14
+timeInput.Text = tostring(STEP8_TOTAL_TIME)
+timeInput.PlaceholderText = "Seconds"
+timeInput.ClearTextOnFocus = false
+timeInput.Parent = frame
+
+-- APPLY TIME
+timeInput.FocusLost:Connect(function()
+
+    local newTime = tonumber(timeInput.Text)
+
+    if newTime and newTime > 0 then
+        STEP8_TOTAL_TIME = newTime
+        timeInput.Text = tostring(STEP8_TOTAL_TIME)
+        status.Text = "TIME UPDATED: " .. STEP8_TOTAL_TIME .. "s"
+    else
+        timeInput.Text = tostring(STEP8_TOTAL_TIME)
+        status.Text = "INVALID TIME"
+    end
+end)
+
 -- STATUS
 local status = Instance.new("TextLabel")
 status.Size = UDim2.new(1, 0, 0, 65)
-status.Position = UDim2.fromOffset(0, 120)
+status.Position = UDim2.fromOffset(0, 158)
 status.BackgroundTransparency = 1
 status.TextColor3 = Color3.new(1, 1, 1)
 status.TextSize = 14
@@ -164,41 +201,28 @@ local function startLoop()
 
     while running and not closed do
 
-        -- STEP 1: Researcher
         if not step(1021, 232, 1, "Step 1: Researcher") then break end
-
-        -- STEP 2: Rebirth
         if not step(723, 434, 3, "Step 2: rebirth") then break end
-
-        -- STEP 3: Confirm
         if not step(440, 376, 4.5, "Step 3: confirm") then break end
-
-        -- STEP 4: Menubar
         if not step(598, 12, 1, "Step 4: menubar") then break end
 
-        -- STEP 4A: MenuManage
         if not step(448, 116, 1, "Step 4A: menuManage") then break end
         if not step(454, 155, 1, "Step 4A: menuManage 2") then break end
 
-        -- STEP 5: Click
         if not step(528, 217, 0.5, "Step 5: Click 1") then break end
         if not step(528, 217, 0.5, "Step 5: Click 1") then break end
         if not step(514, 249, 0.5, "Step 5: Click 2") then break end
         if not step(514, 249, 0.5, "Step 5: Click 2") then break end
 
-        -- STEP 6: Dong_menubar
         if not step(722, 72, 1, "Step 6: Dong_menubar1") then break end
         if not step(717, 96, 1, "Step 6: Dong_menubar2") then break end
 
-        -- STEP 7: MuiTen
         if not step(533, 538, 1, "Step 7: MuiTen") then break end
 
-        -- STEP 8: Remote
         status.Text = "Step 8: Remote\nStarting..."
 
         if not repeatRemote() then break end
 
-        -- COMPLETED CYCLE
         cycles = cycles + 1
 
         status.Text = "Completed!"
@@ -208,7 +232,6 @@ local function startLoop()
     end
 
     if not closed then
-
         button.Text = "START"
 
         if not running then
@@ -223,21 +246,17 @@ button.MouseButton1Click:Connect(function()
     if closed then return end
 
     if running then
-
         running = false
         button.Text = "START"
         status.Text = "Stopping..."
-
     else
-
         running = true
         button.Text = "STOP"
         task.spawn(startLoop)
     end
 end)
 
-
--- COUNT ONLY TOGGLE FUNCTION
+-- COUNT ONLY TOGGLE
 local function toggleCountOnly()
 
     if closed then return end
@@ -255,7 +274,6 @@ local function toggleCountOnly()
     end
 end
 
--- GUI BUTTON
 countButton.MouseButton1Click:Connect(toggleCountOnly)
 
 -- CLOSE
