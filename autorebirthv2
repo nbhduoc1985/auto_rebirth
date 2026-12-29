@@ -259,7 +259,7 @@ end
 countButton.MouseButton1Click:Connect(toggleCountOnly)
 
 -- F5 HOTKEY
-UIS.InputBegan:Connect(function(input, gameProcessed)
+UIS.InputBegan:Connect(function(input)
 
     if closed then return end
 
@@ -268,6 +268,16 @@ UIS.InputBegan:Connect(function(input, gameProcessed)
     end
 
 end)
+
+-- ALTERNATIVE: BẮT PHÍM QUA CONTEXT ACTION
+local CAS = game:GetService("ContextActionService")
+
+CAS:BindAction("ToggleCountOnly", function(actionName, inputState)
+    if inputState == Enum.UserInputState.Begin then
+        toggleCountOnly()
+    end
+    return Enum.ContextActionResult.Sink
+end, false, Enum.KeyCode.F5)
 
 
 -- CLOSE
