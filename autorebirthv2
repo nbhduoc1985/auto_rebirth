@@ -3,7 +3,7 @@ local UIS = game:GetService("UserInputService")
 local VIM = game:GetService("VirtualInputManager")
 
 -- CONFIG
-local STEP8_TOTAL_TIME = 120 -- Tổng thời gian chạy Step 8 (giây)
+local STEP8_TOTAL_TIME = 200 -- Tổng thời gian chạy Step 8 (giây)
 local CLICK_INTERVAL = 0.05   -- Khoảng cách giữa 2 lần click (giây)
 
 local running = false
