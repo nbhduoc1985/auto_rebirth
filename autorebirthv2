@@ -3,8 +3,8 @@ local UIS = game:GetService("UserInputService")
 local VIM = game:GetService("VirtualInputManager")
 
 -- CONFIG
-local STEP8_TOTAL_TIME = 200 -- Tổng thời gian chạy Step 8 (giây)
-local CLICK_INTERVAL = 0.1   -- Khoảng cách giữa 2 lần click (giây)
+local STEP8_TOTAL_TIME = 500 -- Tổng thời gian chạy Step 8 (giây)
+local CLICK_INTERVAL = 0.05   -- Khoảng cách giữa 2 lần click (giây)
 
 local running = false
 local cycles = 0
@@ -236,8 +236,9 @@ button.MouseButton1Click:Connect(function()
     end
 end)
 
--- COUNT ONLY TOGGLE
-countButton.MouseButton1Click:Connect(function()
+
+-- COUNT ONLY TOGGLE FUNCTION
+local function toggleCountOnly()
 
     if closed then return end
 
@@ -246,11 +247,28 @@ countButton.MouseButton1Click:Connect(function()
     if countOnly then
         countButton.Text = "COUNT ONLY: ON"
         countButton.BackgroundColor3 = Color3.fromRGB(180, 120, 35)
+        status.Text = "COUNT ONLY ON | Cycle: " .. cycles
     else
         countButton.Text = "COUNT ONLY: OFF"
         countButton.BackgroundColor3 = Color3.fromRGB(65, 100, 65)
+        status.Text = "CLICK MODE ON | Cycle: " .. cycles
+    end
+end
+
+-- GUI BUTTON
+countButton.MouseButton1Click:Connect(toggleCountOnly)
+
+-- F5 HOTKEY
+UIS.InputBegan:Connect(function(input, gameProcessed)
+
+    if closed then return end
+    if gameProcessed then return end
+
+    if input.KeyCode == Enum.KeyCode.F5 then
+        toggleCountOnly()
     end
 end)
+
 
 -- CLOSE
 closeButton.MouseButton1Click:Connect(function()
