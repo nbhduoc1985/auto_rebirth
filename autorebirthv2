@@ -3,7 +3,7 @@ local UIS = game:GetService("UserInputService")
 local VIM = game:GetService("VirtualInputManager")
 
 -- CONFIG
-local REMOTE_COUNT = 500
+local REMOTE_COUNT = 300
 local REMOTE_DELAY = 1
 
 local running = false
