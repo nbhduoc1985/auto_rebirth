@@ -3,13 +3,13 @@ local UIS = game:GetService("UserInputService")
 local VIM = game:GetService("VirtualInputManager")
 
 -- CONFIG
-local REMOTE_COUNT = 200
-local REMOTE_DELAY = 1
+local STEP8_TOTAL_TIME = 200 -- Tổng thời gian chạy Step 8 (giây)
+local CLICK_INTERVAL = 0.1   -- Khoảng cách giữa 2 lần click (giây)
 
 local running = false
 local cycles = 0
 local closed = false
-local countOnly = false -- true = không click, chỉ đếm
+local countOnly = false
 
 -- GUI
 local gui = Instance.new("ScreenGui")
@@ -80,7 +80,10 @@ end
 
 -- STEP FUNCTION
 local function step(x, y, delay, name)
-    if not running or closed then return false end
+
+    if not running or closed then
+        return false
+    end
 
     status.Text = name .. "\nCycle: " .. cycles
 
@@ -95,35 +98,46 @@ local function step(x, y, delay, name)
         return false
     end
 
-    for remaining = delay, 1, -1 do
+    local startTime = os.clock()
+
+    while os.clock() - startTime < delay do
+
         if not running or closed then
             return false
         end
 
-        status.Text = name
-            .. "\nWait: " .. remaining .. "s"
-            .. " | Cycle: " .. cycles
-
-        task.wait(1)
+        task.wait(0.05)
     end
 
     return running and not closed
 end
 
--- STEP 8: REPEAT REMOTE
+-- STEP 8: RUN BY TIME
 local function repeatRemote()
-    for i = 1, REMOTE_COUNT do
+
+    local startTime = os.clock()
+    local nextClick = startTime
+    local clickCount = 0
+
+    while os.clock() - startTime < STEP8_TOTAL_TIME do
+
         if not running or closed then
             return false
         end
 
+        local elapsed = os.clock() - startTime
+        local remaining = math.max(0, STEP8_TOTAL_TIME - elapsed)
+
         status.Text = "Step 8: Remote"
-            .. "\nCount: " .. i .. "/" .. REMOTE_COUNT
+            .. "\nClicks: " .. clickCount
+            .. "\nTime: " .. string.format("%.1f", elapsed)
+            .. "/" .. STEP8_TOTAL_TIME .. "s"
             .. "\nMode: " .. (countOnly and "COUNT ONLY" or "CLICK")
             .. " | Cycle: " .. cycles
 
-        -- Chỉ click khi COUNT ONLY đang OFF
-        if not countOnly then
+        -- CLICK
+        if not countOnly and os.clock() >= nextClick then
+
             local success, err = pcall(function()
                 click(649, 498)
             end)
@@ -134,21 +148,12 @@ local function repeatRemote()
                 warn(err)
                 return false
             end
+
+            clickCount = clickCount + 1
+            nextClick = os.clock() + CLICK_INTERVAL
         end
 
-        -- WAIT
-        if i < REMOTE_COUNT then
-            local elapsed = 0
-
-            while elapsed < REMOTE_DELAY do
-                if not running or closed then
-                    return false
-                end
-
-                task.wait(0.1)
-                elapsed = elapsed + 0.1
-            end
-        end
+        task.wait(0.01)
     end
 
     return running and not closed
@@ -178,8 +183,8 @@ local function startLoop()
         -- STEP 5: Click
         if not step(528, 217, 0.5, "Step 5: Click 1") then break end
         if not step(528, 217, 0.5, "Step 5: Click 1") then break end
-        if not step(514, 249, 0,5, "Step 5: Click 2") then break end
-        if not step(514, 249, 0,5, "Step 5: Click 2") then break end
+        if not step(514, 249, 0.5, "Step 5: Click 2") then break end
+        if not step(514, 249, 0.5, "Step 5: Click 2") then break end
 
         -- STEP 6: Dong_menubar
         if not step(722, 72, 1, "Step 6: Dong_menubar1") then break end
@@ -189,8 +194,7 @@ local function startLoop()
         if not step(533, 538, 1, "Step 7: MuiTen") then break end
 
         -- STEP 8: Remote
-        status.Text = "Step 8: Remote"
-            .. "\nStarting " .. REMOTE_COUNT .. " counts..."
+        status.Text = "Step 8: Remote\nStarting..."
 
         if not repeatRemote() then break end
 
@@ -204,6 +208,7 @@ local function startLoop()
     end
 
     if not closed then
+
         button.Text = "START"
 
         if not running then
@@ -218,11 +223,13 @@ button.MouseButton1Click:Connect(function()
     if closed then return end
 
     if running then
+
         running = false
         button.Text = "START"
         status.Text = "Stopping..."
 
     else
+
         running = true
         button.Text = "STOP"
         task.spawn(startLoop)
@@ -247,6 +254,7 @@ end)
 
 -- CLOSE
 closeButton.MouseButton1Click:Connect(function()
+
     running = false
     closed = true
     gui:Destroy()
