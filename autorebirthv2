@@ -3,7 +3,7 @@ local UIS = game:GetService("UserInputService")
 local VIM = game:GetService("VirtualInputManager")
 
 -- CONFIG
-local STEP8_TOTAL_TIME = 60 -- Tổng thời gian chạy Step 8 (giây)
+local STEP8_TOTAL_TIME = 200 -- Tổng thời gian chạy Step 8 (giây)
 local CLICK_INTERVAL = 0.05   -- Khoảng cách giữa 2 lần click (giây)
 
 local running = false
@@ -257,28 +257,6 @@ end
 
 -- GUI BUTTON
 countButton.MouseButton1Click:Connect(toggleCountOnly)
-
--- F5 HOTKEY
-UIS.InputBegan:Connect(function(input)
-
-    if closed then return end
-
-    if input.KeyCode == Enum.KeyCode.F5 then
-        toggleCountOnly()
-    end
-
-end)
-
--- ALTERNATIVE: BẮT PHÍM QUA CONTEXT ACTION
-local CAS = game:GetService("ContextActionService")
-
-CAS:BindAction("ToggleCountOnly", function(actionName, inputState)
-    if inputState == Enum.UserInputState.Begin then
-        toggleCountOnly()
-    end
-    return Enum.ContextActionResult.Sink
-end, false, Enum.KeyCode.F5)
-
 
 -- CLOSE
 closeButton.MouseButton1Click:Connect(function()
