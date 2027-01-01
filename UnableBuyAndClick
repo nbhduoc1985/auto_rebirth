@@ -1,6 +1,6 @@
 
 -- AUTO REBIRTH + CLICKBUY
--- Auto Rebirth after 20 seconds not enough cash
+-- Auto Rebirth after 120 seconds not enough cash
 
 local RS = game:GetService("ReplicatedStorage")
 local Players = game:GetService("Players")
@@ -13,7 +13,7 @@ local AM = require(RS.Modules.Tycoon.Component.TycoonAnalyzer)
 local B = require(RS.Balance)
 
 -- CONFIG
-local WAIT_TIME = 60
+local WAIT_TIME = 120
 local CLICK_INTERVAL = 0.1
 local CLICK_X = 592
 local CLICK_Y = 444
