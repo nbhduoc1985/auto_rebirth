@@ -1,0 +1,320 @@
+
+-- AUTO REBIRTH + CLICKBUY
+-- Auto Rebirth after 20 seconds not enough cash
+
+local RS = game:GetService("ReplicatedStorage")
+local Players = game:GetService("Players")
+local VirtualInputManager = game:GetService("VirtualInputManager")
+
+local P = Players.LocalPlayer
+
+local TM = require(RS.Modules.Tycoon.Tycoon)
+local AM = require(RS.Modules.Tycoon.Component.TycoonAnalyzer)
+local B = require(RS.Balance)
+
+-- CONFIG
+local WAIT_TIME = 20
+local CLICK_INTERVAL = 0.1
+local CLICK_X = 592
+local CLICK_Y = 444
+
+-- SHORT SUFFIX
+local Short = {
+    tg=30,utg=31,dtg=32,ttg=33,qttg=34,qntg=35,sxtg=36,sptg=37,octg=38,notg=39,
+    qdg=40,uqdg=41,dqdg=42,tqdg=43,qtqdg=44,qnqdg=45,sxqdg=46,spqdg=47,ocqdg=48,noqdg=49,
+    qng=50,uqng=51,dqng=52,tqng=53,qtqng=54,qnqng=55,sxqng=56,spqng=57,ocqng=58,noqng=59,
+    sxg=60,usxg=61,dsxg=62,tsxg=63,qtsxg=64,qnsxg=65,sxsxg=66,spsxg=67,ocsxg=68,nosxg=69,
+    spg=70,uspg=71,dspg=72,tspg=73,qtspg=74,qnspg=75,sxspg=76,spspg=77,ocspg=78,nospg=79,
+    ocg=80,uocg=81,docg=82
+}
+
+-- FULL NAMES
+local Names = {
+    "trigintillion","untrigintillion","duotrigintillion","trestrigintillion","quattuortrigintillion","quintrigintillion","sextrigintillion","septentrigintillion","octotrigintillion","novemtrigintillion",
+    "quadragintillion","unquadragintillion","duoquadragintillion","tresquadragintillion","quattuorquadragintillion","quinquadragintillion","sexquadragintillion","septenquadragintillion","octoquadragintillion","novemquadragintillion",
+    "quinquagintillion","unquinquagintillion","duoquinquagintillion","tresquinquagintillion","quattuorquinquagintillion","quinquinquagintillion","sexquinquagintillion","septenquinquagintillion","octoquinquagintillion","novemquinquagintillion",
+    "sexagintillion","unsexagintillion","duosexagintillion","tressexagintillion","quattuorsexagintillion","quinsexagintillion","sexsexagintillion","septensexagintillion","octosexagintillion","novemsexagintillion",
+    "septuagintillion","unseptuagintillion","duoseptuagintillion","tresseptuagintillion","quattuorseptuagintillion","quinseptuagintillion","sexseptuagintillion","septenseptuagintillion","octoseptuagintillion","novemseptuagintillion",
+    "octogintillion","unoctogintillion","duooctogintillion"
+}
+
+local Full = {}
+for i,v in ipairs(Names) do
+    Full[v] = i + 29
+end
+
+-- PARSE NUMBER
+local function Parse(s,map)
+    s = s:lower():gsub("φ",""):gsub(",",""):gsub("%s+"," ")
+
+    local n,mag = s:match("([%d%.]+)%s*(%a+)")
+    if not n then
+        return nil,"UNKNOWN FORMAT"
+    end
+
+    local e = map[mag]
+    if not e then
+        return nil,"UNKNOWN SUFFIX: "..mag
+    end
+
+    local whole,dec = n:match("^(%d+)%.?(%d*)$")
+    if not whole then
+        return nil,"INVALID NUMBER"
+    end
+
+    return {whole..dec,#dec,e}
+end
+
+-- COMPARE NUMBER
+local function Compare(a,b)
+    if a[3] ~= b[3] then
+        return a[3]>b[3] and 1 or -1
+    end
+
+    local x = a[1]..string.rep("0",math.max(0,b[2]-a[2]))
+    local y = b[1]..string.rep("0",math.max(0,a[2]-b[2]))
+
+    if #x ~= #y then
+        return #x>#y and 1 or -1
+    end
+
+    return x==y and 0 or (x>y and 1 or -1)
+end
+
+-- CHECK CASH
+local lastError = nil
+
+local function CheckCash()
+    local CashText = tostring(P.leaderstats.Cash.Value)
+    local Cash,err = Parse(CashText,Short)
+
+    if not Cash then
+        if lastError ~= err then
+            warn("CASH ERROR:",CashText,err)
+            lastError = err
+        end
+        return nil
+    end
+
+    lastError = nil
+
+    local tycoon = TM.getLocal()
+    if not tycoon then return nil end
+
+    local Purchases = tycoon:GetComponent(AM):GetPurchases()
+
+    for _,id in ipairs(B.PurchaseOrder) do
+        local p = Purchases[id]
+
+        if p and not p:IsPurchased() then
+            local G = p.Instance.Button.PurchaseGui
+            local PriceText = G.Price.Text.." "..G.PriceMag.Text
+
+            local Price,priceErr = Parse(PriceText,Full)
+
+            if not Price then
+                if lastError ~= priceErr then
+                    warn("PRICE ERROR:",PriceText,priceErr)
+                    lastError = priceErr
+                end
+                return nil
+            end
+
+            lastError = nil
+            return Compare(Cash,Price) >= 0
+        end
+    end
+
+    return nil
+end
+
+-- GUI
+local PlayerGui = P:WaitForChild("PlayerGui")
+
+local OldGui = PlayerGui:FindFirstChild("AutoRebirthGUI")
+if OldGui then
+    OldGui:Destroy()
+end
+
+local Gui = Instance.new("ScreenGui")
+Gui.Name = "AutoRebirthGUI"
+Gui.ResetOnSpawn = false
+Gui.Parent = PlayerGui
+
+local Frame = Instance.new("Frame")
+Frame.Size = UDim2.new(0,200,0,145)
+Frame.Position = UDim2.new(0,20,0,200)
+Frame.BackgroundColor3 = Color3.fromRGB(35,35,35)
+Frame.BorderSizePixel = 0
+Frame.Parent = Gui
+
+local FrameCorner = Instance.new("UICorner")
+FrameCorner.CornerRadius = UDim.new(0,8)
+FrameCorner.Parent = Frame
+
+-- CLOSE BUTTON
+local Close = Instance.new("TextButton")
+Close.Size = UDim2.new(0,30,0,25)
+Close.Position = UDim2.new(1,-35,0,5)
+Close.Text = "X"
+Close.TextColor3 = Color3.new(1,1,1)
+Close.BackgroundColor3 = Color3.fromRGB(200,50,50)
+Close.Font = Enum.Font.GothamBold
+Close.Parent = Frame
+
+-- AUTO REBIRTH BUTTON
+local RebirthButton = Instance.new("TextButton")
+RebirthButton.Size = UDim2.new(1,-20,0,38)
+RebirthButton.Position = UDim2.new(0,10,0,35)
+RebirthButton.Text = "AUTO REBIRTH: OFF"
+RebirthButton.TextSize = 13
+RebirthButton.Font = Enum.Font.GothamBold
+RebirthButton.BackgroundColor3 = Color3.fromRGB(65,65,65)
+RebirthButton.TextColor3 = Color3.new(1,1,1)
+RebirthButton.Parent = Frame
+
+-- CLICK BUY BUTTON
+local ClickButton = Instance.new("TextButton")
+ClickButton.Size = UDim2.new(1,-20,0,38)
+ClickButton.Position = UDim2.new(0,10,0,83)
+ClickButton.Text = "ClickBuy: OFF"
+ClickButton.TextSize = 14
+ClickButton.Font = Enum.Font.GothamBold
+ClickButton.BackgroundColor3 = Color3.fromRGB(65,65,65)
+ClickButton.TextColor3 = Color3.new(1,1,1)
+ClickButton.Parent = Frame
+
+-- STATES
+local enabled = false
+local clickRunning = false
+local closed = false
+
+local runId = 0
+local insufficientSince = nil
+
+-- BUTTON COLORS
+local function UpdateRebirthButton(text)
+    RebirthButton.Text = text
+    RebirthButton.BackgroundColor3 = enabled
+        and Color3.fromRGB(35,145,75)
+        or Color3.fromRGB(65,65,65)
+end
+
+local function UpdateClickButton()
+    ClickButton.Text = clickRunning and "ClickBuy: ON" or "ClickBuy: OFF"
+    ClickButton.BackgroundColor3 = clickRunning
+        and Color3.fromRGB(35,145,75)
+        or Color3.fromRGB(65,65,65)
+end
+
+-- AUTO CLICK
+ClickButton.MouseButton1Click:Connect(function()
+    if closed then return end
+
+    clickRunning = not clickRunning
+    UpdateClickButton()
+
+    if clickRunning then
+        task.spawn(function()
+            while clickRunning and not closed do
+                VirtualInputManager:SendMouseButtonEvent(
+                    CLICK_X,CLICK_Y,0,true,game,0
+                )
+
+                VirtualInputManager:SendMouseButtonEvent(
+                    CLICK_X,CLICK_Y,0,false,game,0
+                )
+
+                task.wait(CLICK_INTERVAL)
+            end
+        end)
+    end
+end)
+
+-- AUTO REBIRTH
+RebirthButton.MouseButton1Click:Connect(function()
+    if closed then return end
+
+    enabled = not enabled
+    runId = runId + 1
+    insufficientSince = nil
+
+    if not enabled then
+        UpdateRebirthButton("AUTO REBIRTH: OFF")
+        return
+    end
+
+    UpdateRebirthButton("AUTO REBIRTH: ON")
+
+    local myRun = runId
+
+    task.spawn(function()
+        while enabled and not closed and runId == myRun do
+
+            local canAfford = CheckCash()
+
+            if canAfford == false then
+
+                if not insufficientSince then
+                    insufficientSince = os.clock()
+                end
+
+                local elapsed = os.clock() - insufficientSince
+                local remaining = math.max(0,WAIT_TIME-elapsed)
+
+                UpdateRebirthButton(
+                    "REBIRTH IN: "..math.ceil(remaining).."s"
+                )
+
+                if elapsed >= WAIT_TIME then
+
+                    print("AUTO REBIRTH START")
+
+                    local tycoon = TM.getLocal()
+
+                    if tycoon then
+                        local success,err = pcall(function()
+                            tycoon.Remotes:WaitForChild("Rebirth"):InvokeServer()
+                        end)
+
+                        if success then
+                            print("AUTO REBIRTH SUCCESS")
+                        else
+                            warn("REBIRTH ERROR:",err)
+                        end
+                    end
+
+                    insufficientSince = nil
+                    UpdateRebirthButton("AUTO REBIRTH: ON")
+
+                    task.wait(2)
+                end
+
+            elseif canAfford == true then
+
+                insufficientSince = nil
+                UpdateRebirthButton("AUTO REBIRTH: ON")
+
+            else
+                insufficientSince = nil
+                UpdateRebirthButton("AUTO REBIRTH: ON")
+            end
+
+            task.wait(1)
+        end
+    end)
+end)
+
+-- CLOSE GUI
+Close.MouseButton1Click:Connect(function()
+    closed = true
+    enabled = false
+    clickRunning = false
+
+    runId = runId + 1
+    insufficientSince = nil
+
+    Gui:Destroy()
+end)
+
+print("AUTO REBIRTH + CLICKBUY GUI LOADED")
