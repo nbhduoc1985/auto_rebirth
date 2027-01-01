@@ -41,10 +41,10 @@ button.MouseButton1Click:Connect(function()
         task.spawn(function()
             while running do
                 VirtualInputManager:SendMouseButtonEvent(
-                    649, 498, 0, true, game, 0
+                    592, 444, 0, true, game, 0
                 )
                 VirtualInputManager:SendMouseButtonEvent(
-                    649, 498, 0, false, game, 0
+                    592, 444, 0, false, game, 0
                 )
                 task.wait(interval)
             end
