@@ -1,0 +1,58 @@
+
+local Players = game:GetService("Players")
+local VirtualInputManager = game:GetService("VirtualInputManager")
+
+local running = false
+local interval = 0.1
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "AutoClickMenu"
+gui.ResetOnSpawn = false
+gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui")
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 200, 0, 100)
+frame.Position = UDim2.new(0, 20, 0, 200)
+frame.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+frame.Parent = gui
+
+-- CLOSE BUTTON
+local closeButton = Instance.new("TextButton")
+closeButton.Size = UDim2.new(0, 30, 0, 25)
+closeButton.Position = UDim2.new(1, -35, 0, 5)
+closeButton.Text = "X"
+closeButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+closeButton.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+closeButton.Parent = frame
+
+-- START / STOP BUTTON
+local button = Instance.new("TextButton")
+button.Size = UDim2.new(1, -20, 0, 45)
+button.Position = UDim2.new(0, 10, 0, 40)
+button.Text = "START"
+button.TextSize = 16
+button.Parent = frame
+
+button.MouseButton1Click:Connect(function()
+    running = not running
+    button.Text = running and "STOP" or "START"
+
+    if running then
+        task.spawn(function()
+            while running do
+                VirtualInputManager:SendMouseButtonEvent(
+                    649, 498, 0, true, game, 0
+                )
+                VirtualInputManager:SendMouseButtonEvent(
+                    649, 498, 0, false, game, 0
+                )
+                task.wait(interval)
+            end
+        end)
+    end
+end)
+
+closeButton.MouseButton1Click:Connect(function()
+    running = false
+    gui:Destroy()
+end)
