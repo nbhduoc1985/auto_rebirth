@@ -298,9 +298,9 @@ RebirthButton.MouseButton1Click:Connect(function()
             else
                 insufficientSince = nil
                 UpdateRebirthButton("AUTO REBIRTH: ON")
-            end
-
-            task.wait(1)
+            end    
+-- Thoi Gian bao lau moi check
+            task.wait(5)
         end
     end)
 end)
