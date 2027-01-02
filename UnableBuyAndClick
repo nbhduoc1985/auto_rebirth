@@ -13,9 +13,9 @@ local AM = require(RS.Modules.Tycoon.Component.TycoonAnalyzer)
 local B = require(RS.Balance)
 
 -- CONFIG
-local WAIT_TIME = 120
+local WAIT_TIME = 60
 local CLICK_INTERVAL = 0.1
-local CHECK_INTERVAL = 15
+local CHECK_INTERVAL = 5
 local CLICK_X = 592
 local CLICK_Y = 444
 
@@ -264,7 +264,7 @@ RebirthButton.MouseButton1Click:Connect(function()
 
                 local elapsed = os.clock() - insufficientSince
                 local remaining = math.max(0,WAIT_TIME-elapsed)
-
+                print("Remaining:", remaining)
                 UpdateRebirthButton(
                     "REBIRTH IN: "..math.ceil(remaining).."s"
                 )
@@ -304,6 +304,7 @@ RebirthButton.MouseButton1Click:Connect(function()
             end    
 -- Thoi Gian bao lau moi check
             task.wait(CHECK_INTERVAL)
+            print("DANG CHAY, insufficientSince:", insufficientSince, "canAfford: ", canAfford)
         end
     end)
 end)
