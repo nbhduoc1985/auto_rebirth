@@ -2,8 +2,6 @@
 -- AUTO REBIRTH + CLICKBUY
 -- Auto Rebirth after 120 seconds not enough cash
 
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
-local Players = game:GetService("Players")
 local VirtualInputManager = game:GetService("VirtualInputManager")
 
 local P = Players.LocalPlayer
