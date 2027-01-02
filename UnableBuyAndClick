@@ -15,6 +15,7 @@ local B = require(RS.Balance)
 -- CONFIG
 local WAIT_TIME = 120
 local CLICK_INTERVAL = 0.1
+local CHECK_INTERVAL = 15
 local CLICK_X = 592
 local CLICK_Y = 444
 
@@ -300,7 +301,7 @@ RebirthButton.MouseButton1Click:Connect(function()
                 UpdateRebirthButton("AUTO REBIRTH: ON")
             end    
 -- Thoi Gian bao lau moi check
-            task.wait(5)
+            task.wait(CHECK_INTERVAL)
         end
     end)
 end)
