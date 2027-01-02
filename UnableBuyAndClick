@@ -21,6 +21,7 @@ local CLICK_Y = 444
 
 -- SHORT SUFFIX
 local Short = {
+    vg=20,uvg=21,dvg=22,tvg=23,qtvg=24,qnvg=25,sxvg=26,spvg=27,ocvg=28,novg=29,
     tg=30,utg=31,dtg=32,ttg=33,qttg=34,qntg=35,sxtg=36,sptg=37,octg=38,notg=39,
     qdg=40,uqdg=41,dqdg=42,tqdg=43,qtqdg=44,qnqdg=45,sxqdg=46,spqdg=47,ocqdg=48,noqdg=49,
     qng=50,uqng=51,dqng=52,tqng=53,qtqng=54,qnqng=55,sxqng=56,spqng=57,ocqng=58,noqng=59,
@@ -31,6 +32,7 @@ local Short = {
 
 -- FULL NAMES
 local Names = {
+    "vigintillion","unvigintillion","duovigintillion","tresvigintillion","quattuorvigintillion","quinvigintillion","sexvigintillion","septenvigintillion","octovigintillion","novemvigintillion",
     "trigintillion","untrigintillion","duotrigintillion","trestrigintillion","quattuortrigintillion","quintrigintillion","sextrigintillion","septentrigintillion","octotrigintillion","novemtrigintillion",
     "quadragintillion","unquadragintillion","duoquadragintillion","tresquadragintillion","quattuorquadragintillion","quinquadragintillion","sexquadragintillion","septenquadragintillion","octoquadragintillion","novemquadragintillion",
     "quinquagintillion","unquinquagintillion","duoquinquagintillion","tresquinquagintillion","quattuorquinquagintillion","quinquinquagintillion","sexquinquagintillion","septenquinquagintillion","octoquinquagintillion","novemquinquagintillion",
@@ -41,7 +43,7 @@ local Names = {
 
 local Full = {}
 for i,v in ipairs(Names) do
-    Full[v] = i + 29
+    Full[v] = i + 19
 end
 
 -- PARSE NUMBER
